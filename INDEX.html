@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LABORATORIO3D</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 24px;
+      color: #1f2937;
+      max-width: 860px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tabs button {
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .tabs button.activa {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+    }
+    td[contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      background: #eff6ff;
+    }
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .num-col {
+      width: 36px;
+      text-align: center;
+      color: #64748b;
+    }
+    .precio-col {
+      width: 160px;
+    }
+    .resumen {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .acciones {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-wsp {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    .btn-secundario {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    textarea {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-family: Arial, sans-serif;
+      resize: vertical;
+    }
+    .estado {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #15803d;
+      min-height: 20px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mis 2 Planillas</h1>
+
+  <div class="tabs">
+    <button id="btn-p1" class="activa" onclick="mostrar('p1')">Planilla 1</button>
+    <button id="btn-p2" onclick="mostrar('p2')">Planilla 2</button>
+  </div>
+
+  <!-- PLANILLA 1 -->
+  <section id="p1">
+    <table id="tabla-p1">
+      <thead>
+        <tr>
+          <th class="num-col">#</th>
+          <th>Producto</th>
+          <th class="precio-col">Precio</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-p1"></tbody>
+    </table>
+
+    <div class="resumen">
+      <span><strong>Productos cargados:</strong> <span id="cant-items">0</span></span>
+      <span><strong>Total:</strong> $<span id="total-p1">0.00</span></span>
+    </div>
+
+    <div class="acciones">
+      <button class="btn" onclick="enviarPlanilla1()">Generar resumen</button>
+      <button class="btn btn-wsp" onclick="compartirWhatsApp('salida-p1', 'estado-p1', enviarPlanilla1)">Compartir en WhatsApp</button>
+      <button class="btn btn-secundario" onclick="copiarTexto('salida-p1', 'estado-p1', enviarPlanilla1)">Copiar resumen</button>
+      <button class="btn btn-secundario" onclick="limpiarPlanilla1()">Limpiar todo</button>
+    </div>
+
+    <textarea id="salida-p1" rows="6" placeholder="Aquí aparecerá el resumen de la Planilla 1..."></textarea>
+    <div id="estado-p1" class="estado"></div>
+  </section>
+
+  <!-- PLANILLA 2 -->
+  <section id="p2" class="hidden">
+    <table id="tabla-p2">
+      <thead>
+        <tr>
+          <th class="num-col">#</th>
+          <th>COLORES</th>
+          <th>DISPONIBLE</th>
+          <th>TIPO</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-p2"></tbody>
+    </table>
+
+    <div class="resumen">
+      <span><strong>Disponibles (SI):</strong> <span id="cant-disp">0</span> / 10</span>
+      <span><strong>Simple:</strong> <span id="cant-simple">0</span> · <strong>Silk:</strong> <span id="cant-silk">0</span></span>
+    </div>
+
+    <div class="acciones">
+      <button class="btn" onclick="enviarPlanilla2()">Generar resumen</button>
+      <button class="btn btn-wsp" onclick="compartirWhatsApp('salida-p2', 'estado-p2', enviarPlanilla2)">Compartir en WhatsApp</button>
+      <button class="btn btn-secundario" onclick="copiarTexto('salida-p2', 'estado-p2', enviarPlanilla2)">Copiar resumen</button>
+      <button class="btn btn-secundario" onclick="resetearPlanilla2()">Restablecer valores</button>
+    </div>
+
+    <textarea id="salida-p2" rows="6" placeholder="Aquí aparecerá el resumen de la Planilla 2..."></textarea>
+    <div id="estado-p2" class="estado"></div>
+  </section>
+
+  <script>
+    // --- PLANILLA 1 ---
+    const FILAS_P1 = 10;
+    const cuerpoP1 = document.getElementById('cuerpo-p1');
+
+    function crearFilasP1() {
+      cuerpoP1.innerHTML = '';
+      for (let i = 1; i <= FILAS_P1; i++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="num-col">${i}</td>
+          <td contenteditable="true" data-col="producto" data-fila="${i}"></td>
+          <td contenteditable="true" data-col="precio" data-fila="${i}"></td>
+        `;
+        cuerpoP1.appendChild(tr);
+      }
+    }
+
+    function parsearPrecio(texto) {
+      const limpio = texto.replace(/[^\d.,-]/g, '').replace(',', '.');
+      const valor = parseFloat(limpio);
+      return Number.isNaN(valor) ? 0 : valor;
+    }
+
+    function actualizarTotalesP1() {
+      let total = 0;
+      let items = 0;
+      cuerpoP1.querySelectorAll('tr').forEach((tr) => {
+        const prod = tr.querySelector('[data-col="producto"]').innerText.trim();
+        const precioTxt = tr.querySelector('[data-col="precio"]').innerText.trim();
+        const precio = parsearPrecio(precioTxt);
+        if (prod || precioTxt) {
+          items++;
+          total += precio;
+        }
+      });
+      document.getElementById('cant-items').textContent = items;
+      document.getElementById('total-p1').textContent = total.toFixed(2);
+    }
+
+    function enviarPlanilla1() {
+      const lineas = [];
+      let total = 0;
+
+      cuerpoP1.querySelectorAll('tr').forEach((tr, idx) => {
+        const prod = tr.querySelector('[data-col="producto"]').innerText.trim();
+        const precioTxt = tr.querySelector('[data-col="precio"]').innerText.trim();
+        const precio = parsearPrecio(precioTxt);
+        if (prod || precioTxt) {
+          total += precio;
+          lineas.push(`${idx + 1}. ${prod || 'Sin nombre'} - $${precio.toFixed(2)}`);
+        }
+      });
+
+      const area = document.getElementById('salida-p1');
+      const estado = document.getElementById('estado-p1');
+
+      if (lineas.length === 0) {
+        area.value = '';
+        estado.textContent = 'Completa al menos un producto o precio antes de compartir.';
+        return;
+      }
+
+      area.value = `Planilla 1 - Productos y Precios:\n${lineas.join('\n')}\n\nTotal: $${total.toFixed(2)}`;
+      estado.textContent = 'Resumen de Planilla 1 listo.';
+    }
+
+    function limpiarPlanilla1() {
+      crearFilasP1();
+      actualizarTotalesP1();
+      document.getElementById('salida-p1').value = '';
+      document.getElementById('estado-p1').textContent = 'Planilla 1 limpia.';
+    }
+
+    // --- PLANILLA 2 ---
+    const COLORES_INICIALES = [
+      'Rojo',
+      'Azul',
+      'Amarillo',
+      'Verde',
+      'Naranja',
+      'Violeta',
+      'Rosa',
+      'Marrón',
+      'Celeste',
+      'Gris'
+    ];
+    const cuerpoP2 = document.getElementById('cuerpo-p2');
+
+    function crearFilasP2() {
+      cuerpoP2.innerHTML = '';
+      COLORES_INICIALES.forEach((color, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="num-col">${i + 1}</td>
+          <td contenteditable="true" class="color-celda">${color}</td>
+          <td>
+            <select class="disp-select">
+              <option value="SI" selected>SI</option>
+              <option value="NO">NO</option>
+            </select>
+          </td>
+          <td>
+            <select class="tipo-select">
+              <option value="SIMPLE" selected>SIMPLE</option>
+              <option value="SILK">SILK</option>
+            </select>
+          </td>
+        `;
+        cuerpoP2.appendChild(tr);
+      });
+      actualizarResumenP2();
+    }
+
+    function actualizarResumenP2() {
+      let disp = 0;
+      let simple = 0;
+      let silk = 0;
+
+      cuerpoP2.querySelectorAll('tr').forEach((tr) => {
+        if (tr.querySelector('.disp-select').value === 'SI') disp++;
+        const tipo = tr.querySelector('.tipo-select').value;
+        if (tipo === 'SIMPLE') simple++;
+        if (tipo === 'SILK') silk++;
+      });
+
+      document.getElementById('cant-disp').textContent = disp;
+      document.getElementById('cant-simple').textContent = simple;
+      document.getElementById('cant-silk').textContent = silk;
+    }
+
+    function enviarPlanilla2() {
+      const lineas = [];
+      cuerpoP2.querySelectorAll('tr').forEach((tr, idx) => {
+        const color = tr.querySelector('.color-celda').innerText.trim() || `Color ${idx + 1}`;
+        const disp = tr.querySelector('.disp-select').value;
+        const tipo = tr.querySelector('.tipo-select').value;
+        lineas.push(`${idx + 1}. ${color} | Disponible: ${disp} | Tipo: ${tipo}`);
+      });
+
+      document.getElementById('salida-p2').value = `Planilla 2 - Colores:\n${lineas.join('\n')}`;
+      document.getElementById('estado-p2').textContent = 'Resumen de Planilla 2 listo.';
+    }
+
+    function resetearPlanilla2() {
+      crearFilasP2();
+      document.getElementById('salida-p2').value = '';
+      document.getElementById('estado-p2').textContent = 'Planilla 2 restablecida.';
+    }
+
+    // --- COMUNES ---
+    function compartirWhatsApp(idArea, idEstado, fnGenerar) {
+      const area = document.getElementById(idArea);
+      const estado = document.getElementById(idEstado);
+      if (!area.value.trim()) {
+        fnGenerar();
+      }
+      const texto = area.value.trim();
+      if (!texto) return;
+
+      const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      estado.textContent = 'Abriendo WhatsApp con el resumen...';
+    }
+
+    async function copiarTexto(idArea, idEstado, fnGenerar) {
+      const area = document.getElementById(idArea);
+      const estado = document.getElementById(idEstado);
+      if (!area.value.trim()) {
+        fnGenerar();
+      }
+      if (!area.value.trim()) return;
+
+      try {
+        await navigator.clipboard.writeText(area.value);
+        estado.textContent = 'Resumen copiado al portapapeles.';
+      } catch {
+        area.select();
+        document.execCommand('copy');
+        estado.textContent = 'Resumen copiado.';
+      }
+    }
+
+    function mostrar(id) {
+      document.getElementById('p1').classList.toggle('hidden', id !== 'p1');
+      document.getElementById('p2').classList.toggle('hidden', id !== 'p2');
+      document.getElementById('btn-p1').classList.toggle('activa', id === 'p1');
+      document.getElementById('btn-p2').classList.toggle('activa', id === 'p2');
+    }
+
+    crearFilasP1();
+    crearFilasP2();
+    cuerpoP1.addEventListener('input', actualizarTotalesP1);
+    cuerpoP2.addEventListener('change', actualizarResumenP2);
+  </script>
+</body>
+</html>
